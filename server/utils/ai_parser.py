@@ -41,3 +41,44 @@ def generate_summary(text: str) -> str:
     except Exception as e:
         print(f"OpenAI error: {e}")
         return f"Error communicating with OpenAI: {str(e)}"
+
+def parse_task_intent(text: str) -> dict:
+    """Use AI to extract priority, category, and scheduled time from a natural task string."""
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key or api_key == "your_openai_api_key":
+        # Mock behavior
+        import datetime
+        return {
+            "type": "Task",
+            "priority": "medium",
+            "scheduledTime": (datetime.datetime.utcnow() + datetime.timedelta(days=1)).isoformat() + "Z" if "tomorrow" in text.lower() else None
+        }
+
+    try:
+        import json
+        client = OpenAI(api_key=api_key)
+        response = client.chat.completions.create(
+            model="gpt-3.5-turbo",
+            messages=[
+                {"role": "system", "content": "You are a helpful assistant that parses task descriptions and extracts metadata. Return ONLY valid JSON with properties: \"type\" (string e.g., 'meeting', 'development', 'personal', 'email'), \"priority\" (string: 'low', 'medium', 'high'), and \"scheduledTime\" (an ISO 8601 string if a specific time is mentioned, otherwise null). Do not wrap the JSON in backticks."},
+                {"role": "user", "content": f"Parse this task: '{text}'"}
+            ],
+            max_tokens=150
+        )
+        
+        reply = response.choices[0].message.content.strip()
+        # Clean up possible markdown code block
+        if reply.startswith("```json"):
+            reply = reply[7:-3]
+        elif reply.startswith("```"):
+            reply = reply[3:-3]
+            
+        parsed = json.loads(reply)
+        return {
+            "type": parsed.get("type", "Task"),
+            "priority": parsed.get("priority", "medium"),
+            "scheduledTime": parsed.get("scheduledTime", None)
+        }
+    except Exception as e:
+        print(f"Failed to parse task intent with AI: {e}")
+        return {"type": "Task", "priority": "medium", "scheduledTime": None}

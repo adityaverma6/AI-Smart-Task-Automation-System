@@ -1,0 +1,65 @@
+=========================================================
+AI Smart Task Automation System: Setup & Architecture Guide
+=========================================================
+
+1. OVERVIEW & LOGIC
+---------------------------------------------------------
+This project is a full-stack AI-powered task managerial dashboard. It is split into two primary pieces:
+- A Python/FastAPI Backend located in the `server/` directory.
+- A ReactJS Frontend (using Vite build tool) located in the `client/` directory.
+
+CORE LOGIC:
+- Frontend Dashboard: The React frontend presents a modern dashboard where users can view, create, and manage tasks. It offers three distinct ways to interact:
+    (a) Manual Input: User types "Call John tomorrow" into the UI.
+    (b) Voice Input: User triggers the microphone, the browser's native SpeechRecognition API translates speech to text, and fills the input.
+    (c) PDF Upload: A user uploads a document. The React app sends the file via FormData to the backend.
+- Backend Processing: The backend receives data via REST API endpoints (`/api/tasks`, `/api/upload`).
+    - Standard Task operations interact with MongoDB to persist tasks and statuses.
+    - Document Task Processing: Uses PyMuPDF to extract plain, unstructured text out of the uploaded PDF file.
+- AI Logic (OpenAI integration): For natural language inputs or PDF summaries, the raw text is intercepted and piped into an OpenAI API request (`gpt-3.5-turbo`) to structure it. The OpenAI model converts unstructured sentences into actionable summaries or direct tasks with metadata like `priority` and `scheduledTime`. 
+- Data Persistence: PyMongo connects to a NoSQL MongoDB instance to store the parsed task data (text, type, status, creation/scheduling dates).
+
+
+2. IMPORTANT COMMANDS
+---------------------------------------------------------
+
+### BACKEND (Python FastAPI)
+1. Navigate to the backend directory:
+   cd server
+   
+2. Activate your Virtual Environment (Windows):
+   ..\.venv\Scripts\activate
+   
+3. Start the Backend API Server:
+   uvicorn main:app --reload --port 5000
+   (Note: Runs on http://localhost:5000 and hot-reloads on file changes)
+
+### FRONTEND (React + Vite)
+1. Navigate to the frontend directory:
+   cd client
+   
+2. Install new dependencies (if package.json changes):
+   npm install
+   
+3. Start the Frontend Dev Environment:
+   npm start  (or `npm run dev`)
+   (Note: Runs on http://localhost:5173 and hot-reloads on browser changes)
+
+
+3. KEY DEPENDENCIES & ROLES
+---------------------------------------------------------
+
+### Backend `requirements.txt` / Libraries
+- fastapi: Core high-performance web framework for handling API routes and schemas.
+- uvicorn: The ASGI server used to actually serve the FastAPI app locally.
+- pymongo: Official Python driver to connect the backend directly to the MongoDB database.
+- pydantic: Enforces schemas/data validation (e.g., ensuring tasks have the `text` attribute).
+- openai: The Python SDK interacting with OpenAI's API to summarize PDFs and parse AI contexts.
+- PyMuPDF (fitz): A lightweight, fast library to parse and extract textual content from `.pdf` binaries.
+- python-multipart: Required dependency for FastAPI to handle `multipart/form-data` uploads (like PDFs).
+- python-dotenv: Securely loads environment variables (like `MONGO_URI` and `OPENAI_API_KEY`) from local `.env` files.
+
+### Frontend `package.json` / Libraries
+- react / react-dom: Core libraries for managing DOM and component architecture.
+- vite: Extremely fast bundler and dev server that powers the React application replacing older Create-React-App.
+- axios: Handles making straightforward Promise-based HTTP requests calls to `http://localhost:5000/api`.

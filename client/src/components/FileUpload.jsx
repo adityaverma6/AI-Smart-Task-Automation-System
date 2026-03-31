@@ -37,7 +37,7 @@ const FileUpload = ({ refresh }) => {
       <div className="upload-area">
         <input type="file" id="pdf-upload" accept=".pdf" onChange={handleUpload} className="hidden-input" />
         <label htmlFor="pdf-upload" className="upload-btn">
-          {loading ? "Processing..." : "Choose File"}
+          {loading ? "✨ Extracting..." : "Choose File"}
         </label>
         {fileName && <span className="file-name">{fileName}</span>}
       </div>
@@ -45,8 +45,8 @@ const FileUpload = ({ refresh }) => {
       {summary && (
         <div className="summary-result">
           <h4>Extraction Summary:</h4>
-          <div className="summary-content">
-            {JSON.stringify(summary, null, 2)}
+          <div className="summary-content" style={{ whiteSpace: 'pre-wrap' }}>
+            {summary}
           </div>
         </div>
       )}

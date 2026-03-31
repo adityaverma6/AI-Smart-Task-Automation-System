@@ -24,7 +24,7 @@ const TaskInput = ({ refresh }) => {
 
   return (
     <div className="card task-input-card glass-panel">
-      <h3>Add New Task</h3>
+      <h3>✨ Add New Task with AI</h3>
       <form onSubmit={handleSubmit} className="input-group">
         <div className="input-wrapper">
           <input
@@ -37,7 +37,7 @@ const TaskInput = ({ refresh }) => {
           <VoiceInput setText={setText} />
         </div>
         <button type="submit" className="primary-btn" disabled={isSubmitting || !text.trim()}>
-          {isSubmitting ? "Adding..." : "Add Task"}
+          {isSubmitting ? "🧠 Parsing..." : "Add Task"}
         </button>
       </form>
     </div>

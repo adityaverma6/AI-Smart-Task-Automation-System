@@ -64,7 +64,7 @@ const Dashboard = () => {
             {loading ? (
               <div className="loading-spinner">Loading tasks...</div>
             ) : (
-              <TaskList tasks={tasks} />
+              <TaskList tasks={tasks} refresh={fetchTasks} />
             )}
           </div>
           <div className="side-column">
